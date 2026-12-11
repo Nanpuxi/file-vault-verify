@@ -15,7 +15,7 @@ async function readBody(req) {
 export default async (req) => {
   const url = new URL(req.url);
   const action = url.searchParams.get("action") || "";
-  const body = ["register", "login", "verify", "password"].includes(action) ? await readBody(req) : {};
+  const body = ["register", "login", "verify", "password", "send-code"].includes(action) ? await readBody(req) : {};
   const store = metaStore();
 
   try {
@@ -70,7 +70,8 @@ export default async (req) => {
     // ---------- 发送注册验证码 ----------
     if (action === "send-code") {
       const email = String(body.email || "").trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(email)) return err("邮箱格式不对");
+      if (!email) return err("邮箱不能为空（请求体未正确送达）");
+      if (!/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(email)) return err(`邮箱格式不对：${email.slice(0, 40)}`);
       if (await store.get(`email:${email}`)) return err("该邮箱已注册，请直接登录", 409);
       try {
         await assertCanSend(email);
@@ -105,7 +106,7 @@ export default async (req) => {
       if (!email || !password) return err("邮箱和密码不能为空");
       if (!code) return err("请填写验证码");
       if (password.length < 8) return err("密码至少 8 位");
-      if (!/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(email)) return err("邮箱格式不对");
+      if (!/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(email)) return err(`邮箱格式不对：${email.slice(0, 40)}`);
       if (name && assertName(name)) return err("昵称含非法字符");
       if (await store.get(`email:${email}`)) return err("该邮箱已注册，请直接登录", 409);
       const check = await consumeCode(email, code);
