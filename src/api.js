@@ -32,10 +32,10 @@ async function req(path, { method = "GET", body, headers = {}, raw, query } = {}
 }
 
 export const api = {
-    sendCode: (email) =>
+  sendCode: (email) =>
     req("/api/auth", { method: "POST", query: { action: "send-code" }, body: { email: String(email || "").trim() } }),
-  register: (email, password, code) => req("/api/auth", { method: "POST", query: { action: "register" }, body: { email, password, code } }),
-  login: (email, password) => req("/api/auth", { method: "POST", query: { action: "login" }, body: { email, password } }),
+  register: (email, password, code) => req("/api/auth", { method: "POST", query: { action: "register" }, body: { email: String(email || "").trim(), password, code: String(code || "").trim() } }),
+  login: (email, password) => req("/api/auth", { method: "POST", query: { action: "login" }, body: { email: String(email || "").trim(), password } }),
   logout: () => req("/api/auth", { method: "POST", query: { action: "logout" }, body: {} }),
   me: () => req("/api/auth?action=me"),
   listFolders: (path) => req("/api/folders", { query: { path } }),
